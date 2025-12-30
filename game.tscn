@@ -1,0 +1,71 @@
+[gd_scene load_steps=5 format=3 uid="uid://cijajjin0pjbp"]
+
+[ext_resource type="Material" uid="uid://cyu6bf6wulqye" path="res://ground_material.tres" id="1_e2o6t"]
+[ext_resource type="Script" uid="uid://b887t5vx8e04i" path="res://scripts/game.gd" id="1_feb5d"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_feb5d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_80nbo"]
+
+[node name="Game" type="Node"]
+script = ExtResource("1_feb5d")
+
+[node name="Envirment" type="Node3D" parent="."]
+
+[node name="Plane" type="StaticBody3D" parent="Envirment"]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, -75, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Envirment/Plane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002793312, 0)
+material_override = ExtResource("1_e2o6t")
+mesh = SubResource("BoxMesh_feb5d")
+skeleton = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Envirment/Plane"]
+shape = SubResource("BoxShape3D_80nbo")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Envirment"]
+transform = Transform3D(0.47459528, 0.75090647, -0.4592372, 0, 0.5217394, 0.8531049, 0.88020414, -0.40487954, 0.24761507, 0, 10, 0)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Multiplayer" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Multiplayer"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -24.0
+offset_top = -46.5
+offset_right = 24.0
+offset_bottom = 46.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="connect_ip" type="LineEdit" parent="UI/Multiplayer/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "ip"
+
+[node name="Host" type="Button" parent="UI/Multiplayer/VBoxContainer"]
+layout_mode = 2
+text = "Host"
+
+[node name="Join" type="Button" parent="UI/Multiplayer/VBoxContainer"]
+layout_mode = 2
+text = "Join"
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("uid://cci2s4x33tbth")
+spawn_path = NodePath("..")
+
+[connection signal="pressed" from="UI/Multiplayer/VBoxContainer/Host" to="." method="_on_host_pressed"]
+[connection signal="pressed" from="UI/Multiplayer/VBoxContainer/Join" to="." method="_on_join_pressed"]
