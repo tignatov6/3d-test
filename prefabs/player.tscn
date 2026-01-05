@@ -1,8 +1,12 @@
-[gd_scene load_steps=23 format=3 uid="uid://cci2s4x33tbth"]
+[gd_scene load_steps=28 format=3 uid="uid://dsvt7up68wtxq"]
 
-[ext_resource type="Script" uid="uid://hutuis63hgev" path="res://addons/fpc/character.gd" id="1_6uq6u"]
+[ext_resource type="Script" uid="uid://bule48w46tr7b" path="res://scripts/player/player_controller.gd" id="1_u51tk"]
+[ext_resource type="Script" uid="uid://crgnq4df2n0xq" path="res://scripts/player/player_input.gd" id="2_kbsxf"]
 [ext_resource type="Script" uid="uid://u5u7xxlvmcxx" path="res://addons/fpc/debug.gd" id="2_v4cal"]
 [ext_resource type="Script" uid="uid://dgfl3skp075ft" path="res://addons/fpc/EditorModule.gd" id="3_8q84s"]
+[ext_resource type="Script" uid="uid://cwj8nvr1uik3j" path="res://scripts/player/health_manager.gd" id="3_rgeog"]
+[ext_resource type="Script" uid="uid://lvnl27cxlgbq" path="res://scripts/player/class_manager.gd" id="4_opo22"]
+[ext_resource type="Script" uid="uid://chuuhqe571eiv" path="res://scripts/player/weapon_manager.gd" id="5_8rb0w"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kp17n"]
 albedo_color = Color(0.909804, 0.596078, 0, 1)
@@ -10,9 +14,11 @@ clearcoat_enabled = true
 clearcoat_roughness = 0.2
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_jw1de"]
+resource_local_to_scene = true
 material = SubResource("StandardMaterial3D_kp17n")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_uy03j"]
+resource_local_to_scene = true
 
 [sub_resource type="Animation" id="Animation_j8cx7"]
 resource_name = "RESET"
@@ -387,27 +393,53 @@ properties/0/replication_mode = 1
 properties/1/path = NodePath(".:rotation")
 properties/1/spawn = true
 properties/1/replication_mode = 1
+properties/2/path = NodePath(".:velocity")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath("Head:rotation")
+properties/3/spawn = true
+properties/3/replication_mode = 1
 
-[node name="Character" type="CharacterBody3D" node_paths=PackedStringArray("HEAD", "CAMERA", "HEADBOB_ANIMATION", "JUMP_ANIMATION", "CROUCH_ANIMATION", "COLLISION_MESH")]
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_u51tk"]
+properties/0/path = NodePath("Components/ClassManager:level")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("Components/HealthManager:current_health")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("Components/ClassManager:xp")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
+[node name="Character" type="CharacterBody3D" node_paths=PackedStringArray("HEAD", "CAMERA", "WEAPON_SOCKET", "HEADBOB_ANIMATION", "JUMP_ANIMATION", "CROUCH_ANIMATION", "COLLISION_MESH", "CEILING_CHECK")]
 transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 0, 0, 0)
-script = ExtResource("1_6uq6u")
-default_reticle = "res://addons/fpc/reticles/reticle_1.tscn"
+script = ExtResource("1_u51tk")
 HEAD = NodePath("Head")
 CAMERA = NodePath("Head/Camera")
+WEAPON_SOCKET = NodePath("Head/Camera/WeaponSocket")
 HEADBOB_ANIMATION = NodePath("Head/HeadbobAnimation")
 JUMP_ANIMATION = NodePath("Head/JumpAnimation")
 CROUCH_ANIMATION = NodePath("CrouchAnimation")
 COLLISION_MESH = NodePath("Collision")
-controls = {
-&"BACKWARD": "move_backward",
-&"CROUCH": "crouch",
-&"FORWARD": "move_forward",
-&"JUMP": "ui_accept",
-&"LEFT": "move_left",
-&"PAUSE": "ui_cancel",
-&"RIGHT": "move_right",
-&"SPRINT": "sprint"
-}
+CEILING_CHECK = NodePath("CrouchCeilingDetection")
+
+[node name="Components" type="Node" parent="."]
+
+[node name="PlayerInput" type="Node" parent="Components"]
+script = ExtResource("2_kbsxf")
+metadata/_custom_type_script = "uid://crgnq4df2n0xq"
+
+[node name="HealthManager" type="Node" parent="Components"]
+script = ExtResource("3_rgeog")
+metadata/_custom_type_script = "uid://cwj8nvr1uik3j"
+
+[node name="ClassManager" type="Node" parent="Components"]
+script = ExtResource("4_opo22")
+metadata/_custom_type_script = "uid://lvnl27cxlgbq"
+
+[node name="WeaponManager" type="Node3D" parent="Components"]
+script = ExtResource("5_8rb0w")
+metadata/_custom_type_script = "uid://chuuhqe571eiv"
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -426,6 +458,8 @@ libraries = {
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
 [node name="Camera" type="Camera3D" parent="Head"]
+
+[node name="WeaponSocket" type="Marker3D" parent="Head/Camera"]
 
 [node name="HeadbobAnimation" type="AnimationPlayer" parent="Head"]
 libraries = {
@@ -474,3 +508,6 @@ script = ExtResource("3_8q84s")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("SceneReplicationConfig_r66lb")
+
+[node name="StatusSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_u51tk")

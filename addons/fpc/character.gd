@@ -362,7 +362,7 @@ func enter_normal_state():
 	#print("entering normal state")
 	var prev_state = state
 	if prev_state == "crouching":
-		play_crouch_anim_backwards.rpc()
+		play_crouch_anim_backwards.rpc(int(str(name)))
 	state = "normal"
 	speed = base_speed
 
@@ -370,13 +370,13 @@ func enter_crouch_state():
 	#print("entering crouch state")
 	state = "crouching"
 	speed = crouch_speed
-	play_crouch_anim.rpc()
+	play_crouch_anim.rpc(int(str(name)))
 
 func enter_sprint_state():
 	#print("entering sprint state")
 	var prev_state = state
 	if prev_state == "crouching":
-		play_crouch_anim_backwards.rpc()
+		play_crouch_anim_backwards.rpc(int(str(name)))
 	state = "sprinting"
 	speed = sprint_speed
 
@@ -516,11 +516,11 @@ func _enter_tree() -> void:
 		
 
 @rpc("call_local", "reliable")
-func play_crouch_anim():
-	CROUCH_ANIMATION.play("crouch")
+func play_crouch_anim(pid):
+	get_parent().get_node(str(pid)).CROUCH_ANIMATION.play("crouch")
 
 @rpc("call_local", "reliable")
-func play_crouch_anim_backwards():
-	CROUCH_ANIMATION.play_backwards("crouch")
+func play_crouch_anim_backwards(pid):
+	get_parent().get_node(str(pid)).CROUCH_ANIMATION.play_backwards("crouch")
 
 #endregion
